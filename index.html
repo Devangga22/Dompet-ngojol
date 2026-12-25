@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dompet Ngojol</title>
+<meta name="theme-color" content="#d9480f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--ink:#1c2130;--mute:#697086;--line:#e6e8ee;--brand:#d9480f;--in:#12805c;--out:#c0362c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14161d;--card:#1f222c;--ink:#eef0f5;--mute:#9aa1b5;--line:#30343f;--in:#3fc493;--out:#ff7b70;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:480px;margin:auto;padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+header{background:var(--brand);color:#fff;padding:18px 18px 76px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{font-size:18px}
+header input{background:#fff;color:#1c2130;color-scheme:light;border:0;border-radius:10px;padding:8px;font-size:14px}
+.saldo{background:var(--card);margin:-60px 14px 0;border-radius:20px;padding:20px;box-shadow:0 8px 24px #0002}
+.saldo p{color:var(--mute);font-size:13px}
+#untung{font-size:36px;font-weight:800;margin:4px 0 16px}
+.dua{display:grid;grid-template-columns:1fr 1fr;border-top:1px dashed var(--line);padding-top:12px}
+.dua b{display:block;font-size:17px}
+.aksi{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.aksi button,#kirim{border-radius:14px;padding:15px;color:#fff;font-weight:800}
+.aksi .m,#kirim.m{background:#12805c}
+.aksi .k,#kirim.k{background:#c0362c}
+nav{display:grid;grid-template-columns:1fr 1fr 1fr;margin:0 14px;border-bottom:1px solid var(--line)}
+nav button{padding:12px;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--brand)}
+#daftar{margin:12px 14px;background:var(--card);border-radius:16px;overflow:hidden}
+.item{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.item div{flex:1;min-width:0}
+.item small{display:block;color:var(--mute);overflow-wrap:anywhere}
+.item .x{color:var(--mute);padding:8px;font-size:18px}
+.kosong{padding:28px;text-align:center;color:var(--mute)}
+.plus{color:var(--in)}.minus{color:var(--out)}
+#lapis{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end}
+#lapis.on{display:flex}
+form{background:var(--card);width:100%;max-width:480px;margin:auto auto 0;border-radius:22px 22px 0 0;padding:18px;max-height:92%;overflow:auto}
+.atas{display:flex;justify-content:space-between;align-items:center}
+#tutup{padding:8px;color:var(--mute)}
+#jumlah{width:100%;font-size:32px;font-weight:800;border:0;border-bottom:2px solid var(--brand);background:none;padding:8px 0;outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chips button{border:1px solid var(--line);border-radius:99px;padding:9px 14px;font-size:14px}
+.chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+#catatan{width:100%;border:1px solid var(--line);background:none;border-radius:12px;padding:12px;margin-bottom:12px}
+#kirim{width:100%}
+button:disabled{opacity:.5}
+#pesan{position:fixed;left:14px;right:14px;bottom:18px;background:#1c2130;color:#fff;border-radius:12px;padding:12px;text-align:center;display:none;z-index:9}
+.backup{display:flex;gap:10px;margin:14px}.backup button{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+#panel{margin:12px 14px;display:none}
+.kotak{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.kotak h3{font-size:15px;margin-bottom:8px}
+.kotak small{color:var(--mute)}
+.rek{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rek label{flex:1;min-width:0;overflow-wrap:anywhere}
+.rek input,#baru{width:150px;border:1px solid var(--line);background:none;border-radius:10px;padding:10px}
+.rek input{text-align:right}
+.rek button{color:var(--mute);padding:6px}
+#baru{flex:1}
+.utama{width:100%;background:var(--brand);color:#fff;border-radius:12px;padding:13px;font-weight:800;margin-top:6px}
+.tambah{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+#grafik svg{width:100%;height:auto;display:block}
+#grafik text{fill:var(--mute);font-size:11px}
+#riwayat .item{padding:11px 0}
+#riwayat small.plus{color:var(--in)}#riwayat small.minus{color:var(--out)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dompet Ngojol</h1>
+  <input type="date" id="tgl" aria-label="Pilih tanggal">
+</header>
+
+<section class="saldo">
+  <p id="judul">Keuntungan bersih</p>
+  <div id="untung">Rp0</div>
+  <div class="dua">
+    <div><p>Pemasukan</p><b class="plus" id="masuk">Rp0</b></div>
+    <div><p>Pengeluaran</p><b class="minus" id="keluar">Rp0</b></div>
+  </div>
+</section>
+
+<div class="aksi">
+  <button class="m" onclick="buka('masuk')">+ Pemasukan</button>
+  <button class="k" onclick="buka('keluar')">− Pengeluaran</button>
+</div>
+
+<nav>
+  <button id="t-hari" class="on" onclick="pindah('hari')">Harian</button>
+  <button id="t-bulan" onclick="pindah('bulan')">Rekap bulan</button>
+  <button id="t-saldo" onclick="pindah('saldo')">Saldo</button>
+</nav>
+<div id="daftar"><p class="kosong">Memuat data…</p></div>
+
+<section id="panel">
+  <div class="kotak">
+    <h3 id="jsaldo"></h3>
+    <small id="status"></small>
+    <form id="fsaldo" onsubmit="simpanSaldo(event)" style="all:unset;display:block;margin-top:10px">
+      <div id="rekening"></div>
+      <div class="rek"><label>Total</label><b id="tsaldo"></b></div>
+      <button class="utama">Simpan saldo</button>
+    </form>
+  </div>
+  <div class="kotak">
+    <h3>Tambah rekening / e-wallet</h3>
+    <div class="rek"><input id="baru" placeholder="Contoh: GoPay" maxlength="30"><button type="button" class="tambah" onclick="tambahRek()">Tambah</button></div>
+  </div>
+  <div class="kotak"><h3>Grafik total saldo</h3><div id="grafik"></div></div>
+  <div class="kotak"><h3>Riwayat saldo</h3><div id="riwayat"></div></div>
+</section>
+
+<div class="backup">
+  <button onclick="backup()">Backup data</button>
+  <button onclick="$('file').click()">Pulihkan data</button>
+  <input type="file" id="file" accept=".json,application/json" hidden onchange="pulihkan(this)">
+</div>
+
+<div id="lapis">
+  <form onsubmit="kirimData(event)">
+    <div class="atas"><h2 id="jform"></h2><button type="button" id="tutup" onclick="tutupForm()">Batal</button></div>
+    <input id="jumlah" inputmode="numeric" placeholder="Rp0" autocomplete="off" aria-label="Jumlah">
+    <div class="chips" id="chips"></div>
+    <input id="catatan" placeholder="Catatan (boleh kosong)" maxlength="100">
+    <button id="kirim">Simpan</button>
+  </form>
+</div>
+<div id="pesan" role="status"></div>
+
+<script>
+const KATEGORI = {
+  masuk: ['Orderan', 'Tip', 'Insentif', 'Lainnya'],
+  keluar: ['Bensin', 'Makan', 'Parkir', 'Kuota', 'Servis', 'Lainnya']
+};
+const $ = id => document.getElementById(id);
+const rp = n => (n < 0 ? '−' : '') + 'Rp' + Math.abs(n).toLocaleString('id-ID');
+const aman = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const hariIni = () => {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+};
+const tglIndo = t => new Date(t + 'T00:00').toLocaleDateString('id-ID', {weekday:'short', day:'numeric', month:'short'});
+
+let data = [], tab = 'hari', jenis = 'masuk', kategori = '', urutan = 0;
+
+const KUNCI = 'dompet-ngojol';
+const baca = () => JSON.parse(localStorage.getItem(KUNCI) || '[]');
+const tulis = list => localStorage.setItem(KUNCI, JSON.stringify(list));
+
+// Data disimpan di memori HP
+function server(fungsi, arg, sukses, gagal) {
+  try {
+    let hasil;
+    if (fungsi === 'getData') hasil = baca().filter(t => t.tanggal.startsWith(arg));
+    if (fungsi === 'simpan') tulis([...baca(), {...arg, id: crypto.randomUUID()}]);
+    if (fungsi === 'hapus') tulis(baca().filter(t => t.id !== arg));
+    sukses(hasil);
+  } catch (e) {
+    info('Gagal: ' + e.message);
+    if (gagal) gagal();
+  }
+}
+
+// ===== Saldo =====
+const muatObj = (k, awal) => JSON.parse(localStorage.getItem(k) || 'null') || awal;
+const daftarRek = () => muatObj('ngojol-rekening', ['Cash', 'Livin', 'SeaBank']);
+const dataSaldo = () => muatObj('ngojol-saldo', {});
+const simpanLS = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const jumlahkan = o => Object.values(o).reduce((a, b) => a + b, 0);
+const angka = s => Number(String(s).replace(/\D/g, ''));
+const titik = n => n.toLocaleString('id-ID');
+
+function renderSaldo() {
+  const tgl = $('tgl').value, semua = dataSaldo();
+  const ada = semua[tgl];
+  const lalu = Object.keys(semua).filter(d => d < tgl).sort().pop();
+  const isi = ada || semua[lalu] || {};
+  const nama = [...new Set([...daftarRek(), ...Object.keys(ada || {})])];
+  $('jsaldo').textContent = 'Saldo ' + tglIndo(tgl);
+  $('status').textContent = ada ? 'Sudah disimpan. Bisa diubah lalu simpan lagi.'
+    : lalu ? 'Belum disimpan. Angka disalin dari ' + tglIndo(lalu) + ', sesuaikan dulu.' : 'Isi saldo tiap rekening, lalu simpan.';
+  $('rekening').innerHTML = nama.map(n => `
+    <div class="rek">
+      <label>${aman(n)}</label>
+      <input inputmode="numeric" data-n="${aman(n)}" aria-label="Saldo ${aman(n)}" placeholder="0" value="${n in isi ? titik(isi[n]) : ''}" oninput="ketik(this)">
+      <button type="button" data-n="${aman(n)}" aria-label="Hapus ${aman(n)}" onclick="hapusRek(this.dataset.n)">✕</button>
+    </div>`).join('');
+  hitung();
+  renderGrafik(semua);
+}
+
+const isian = () => [...document.querySelectorAll('#rekening input')];
+function hitung() { $('tsaldo').textContent = rp(isian().reduce((a, i) => a + angka(i.value), 0)); }
+function ketik(i) { const n = i.value.replace(/\D/g, ''); i.value = n ? titik(Number(n)) : ''; hitung(); }
+
+function simpanSaldo(e) {
+  e.preventDefault();
+  try {
+    const semua = dataSaldo();
+    semua[$('tgl').value] = Object.fromEntries(isian().map(i => [i.dataset.n, angka(i.value)]));
+    simpanLS('ngojol-saldo', semua);
+    renderSaldo();
+    info('Saldo tersimpan');
+  } catch (err) { info('Gagal: ' + err.message); }
+}
+
+// Menyimpan angka yang sedang diketik saat daftar rekening berubah
+function ubahRek(list) {
+  const ketikan = Object.fromEntries(isian().map(i => [i.dataset.n, i.value]));
+  simpanLS('ngojol-rekening', list);
+  renderSaldo();
+  isian().forEach(i => { if (i.dataset.n in ketikan) i.value = ketikan[i.dataset.n]; });
+  hitung();
+}
+
+function tambahRek() {
+  const n = $('baru').value.trim(), list = daftarRek();
+  if (!n) return info('Isi nama rekening dulu');
+  if (list.some(x => x.toLowerCase() === n.toLowerCase())) return info('Nama itu sudah ada');
+  $('baru').value = '';
+  ubahRek([...list, n]);
+}
+
+function hapusRek(n) {
+  if (!confirm('Hapus ' + n + ' dari daftar? Riwayat tanggal lain tetap ada.')) return;
+  const semua = dataSaldo(), tgl = $('tgl').value;
+  if (semua[tgl]) { delete semua[tgl][n]; simpanLS('ngojol-saldo', semua); }
+  ubahRek(daftarRek().filter(x => x !== n));
+}
+
+const selisih = n => n > 0 ? '▲ naik ' + rp(n) : n < 0 ? '▼ turun ' + rp(-n) : 'tetap';
+
+function renderGrafik(semua) {
+  const hari = Object.keys(semua).sort();
+  const nilai = hari.map(d => jumlahkan(semua[d]));
+  if (!hari.length) {
+    $('grafik').innerHTML = $('riwayat').innerHTML = '<small>Belum ada saldo tersimpan.</small>';
+    return;
+  }
+  const d14 = hari.slice(-14), v = nilai.slice(-14);
+  const min = Math.min(...v), max = Math.max(...v), r = max - min;
+  const x = i => v.length === 1 ? 160 : 12 + i * 296 / (v.length - 1);
+  const y = n => r ? 120 - (n - min) / r * 100 : 70;
+  const garis = v.map((n, i) => i ? `<line x1="${x(i-1)}" y1="${y(v[i-1])}" x2="${x(i)}" y2="${y(n)}" stroke="var(--${n < v[i-1] ? 'out' : 'in'})" stroke-width="3"/>` : '').join('');
+  const bulat = v.map((n, i) => `<circle cx="${x(i)}" cy="${y(n)}" r="4" fill="var(--brand)"><title>${tglIndo(d14[i])}: ${rp(n)}</title></circle>`).join('');
+  $('grafik').innerHTML = `<small>Tertinggi ${rp(max)}, terendah ${rp(min)}</small>
+    <svg viewBox="0 0 320 145" role="img" aria-label="Grafik total saldo">${garis}${bulat}
+    <text x="4" y="140">${tglIndo(d14[0])}</text><text x="316" y="140" text-anchor="end">${v.length > 1 ? tglIndo(d14[v.length-1]) : ''}</text></svg>`;
+  $('riwayat').innerHTML = hari.map((d, i) => {
+    const s = i ? nilai[i] - nilai[i-1] : 0;
+    return `<button type="button" class="item" onclick="$('tgl').value='${d}';muat();scrollTo(0,0)">
+      <div>${tglIndo(d)}<small class="${s > 0 ? 'plus' : s < 0 ? 'minus' : ''}" style="display:block">${i ? selisih(s) : 'catatan pertama'}</small></div>
+      <b>${rp(nilai[i])}</b></button>`;
+  }).reverse().join('');
+}
+
+function backup() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({transaksi: baca(), rekening: daftarRek(), saldo: dataSaldo()})], {type: 'application/json'}));
+  a.download = 'backup-ngojol-' + hariIni() + '.json';
+  a.click();
+  info('File backup dibuat di folder Unduhan');
+}
+
+// Menggabungkan isi backup dengan data yang sudah ada, tanpa dobel
+async function pulihkan(input) {
+  try {
+    const file = JSON.parse(await input.files[0].text());
+    const baru = (Array.isArray(file) ? file : file.transaksi).filter(t =>
+      /^[\w-]+$/.test(t.id) && /^\d{4}-\d{2}-\d{2}$/.test(t.tanggal) && t.jumlah > 0 && ['masuk', 'keluar'].includes(t.jenis));
+    const semua = new Map([...baca(), ...baru].map(t => [t.id, t]));
+    tulis([...semua.values()]);
+    simpanLS('ngojol-rekening', [...new Set([...daftarRek(), ...(file.rekening || []).map(String)])]);
+    const saldo = dataSaldo();
+    for (const [d, isi] of Object.entries(file.saldo || {})) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+      const bersih = Object.fromEntries(Object.entries(isi).filter(([, n]) => Number.isFinite(n)));
+      saldo[d] = {...bersih, ...saldo[d]};
+    }
+    simpanLS('ngojol-saldo', saldo);
+    muat();
+    info('Data dipulihkan');
+  } catch (e) {
+    info('File backup tidak bisa dibaca');
+  }
+  input.value = '';
+}
+
+function info(teks) {
+  $('pesan').textContent = teks;
+  $('pesan').style.display = 'block';
+  clearTimeout(info.t);
+  info.t = setTimeout(() => $('pesan').style.display = 'none', 2500);
+}
+
+function muat() {
+  const nomor = ++urutan;
+  $('daftar').innerHTML = '<p class="kosong">Memuat data…</p>';
+  data = [];
+  tampil(true);
+  server('getData', $('tgl').value.slice(0, 7), hasil => {
+    if (nomor !== urutan) return;
+    data = hasil;
+    tampil();
+  });
+}
+
+function total(list) {
+  const jml = j => list.filter(t => t.jenis === j).reduce((a, t) => a + t.jumlah, 0);
+  return {m: jml('masuk'), k: jml('keluar')};
+}
+
+function tampil(memuat) {
+  const tgl = $('tgl').value;
+  const list = tab !== 'bulan' ? data.filter(t => t.tanggal === tgl) : data;
+  const s = total(list);
+  $('judul').textContent = 'Keuntungan bersih ' + (tab === 'bulan' ? 'bulan ini' : tgl === hariIni() ? 'hari ini' : tglIndo(tgl));
+  $('untung').textContent = rp(s.m - s.k);
+  $('untung').className = s.m < s.k ? 'minus' : '';
+  $('masuk').textContent = rp(s.m);
+  $('keluar').textContent = rp(s.k);
+  if (memuat) return;
+  if (tab === 'saldo') return renderSaldo();
+
+  let html;
+  if (tab === 'hari') {
+    html = list.slice().reverse().map(t => `
+      <div class="item">
+        <div>${aman(t.kategori)}<small>${aman(t.catatan)}</small></div>
+        <b class="${t.jenis === 'masuk' ? 'plus' : 'minus'}">${t.jenis === 'masuk' ? '+' : '−'}${rp(t.jumlah)}</b>
+        <button class="x" aria-label="Hapus" onclick="hapusData('${aman(t.id)}')">✕</button>
+      </div>`).join('');
+  } else {
+    html = [...new Set(data.map(t => t.tanggal))].sort().reverse().map(d => {
+      const h = total(data.filter(t => t.tanggal === d));
+      return `
+      <button class="item" onclick="lihat('${d}')">
+        <div>${tglIndo(d)}<small>Masuk ${rp(h.m)}, keluar ${rp(h.k)}</small></div>
+        <b class="${h.m < h.k ? 'minus' : 'plus'}">${rp(h.m - h.k)}</b>
+      </button>`;
+    }).join('');
+  }
+  $('daftar').innerHTML = html || '<p class="kosong">Belum ada catatan. Tekan tombol Pemasukan atau Pengeluaran.</p>';
+}
+
+function pindah(t) {
+  tab = t;
+  $('t-hari').className = t === 'hari' ? 'on' : '';
+  $('t-bulan').className = t === 'bulan' ? 'on' : '';
+  $('t-saldo').className = t === 'saldo' ? 'on' : '';
+  $('panel').style.display = t === 'saldo' ? 'block' : 'none';
+  $('daftar').style.display = t === 'saldo' ? 'none' : '';
+  tampil();
+}
+
+function lihat(d) { $('tgl').value = d; pindah('hari'); }
+
+function buka(j) {
+  jenis = j;
+  kategori = KATEGORI[j][0];
+  $('jform').textContent = j === 'masuk' ? 'Pemasukan' : 'Pengeluaran';
+  $('jumlah').value = '';
+  $('catatan').value = '';
+  $('kirim').className = j === 'masuk' ? 'm' : 'k';
+  chips();
+  $('lapis').className = 'on';
+  $('jumlah').focus();
+}
+
+function chips() {
+  $('chips').innerHTML = KATEGORI[jenis].map(k =>
+    `<button type="button" class="${k === kategori ? 'on' : ''}" onclick="kategori='${k}';chips()">${k}</button>`).join('');
+}
+
+function tutupForm() { $('lapis').className = ''; }
+
+// Titik ribuan otomatis saat mengetik
+$('jumlah').oninput = e => {
+  const n = e.target.value.replace(/\D/g, '');
+  e.target.value = n ? Number(n).toLocaleString('id-ID') : '';
+};
+
+function kirimData(e) {
+  e.preventDefault();
+  const jumlah = Number($('jumlah').value.replace(/\D/g, ''));
+  if (!jumlah) return info('Isi jumlahnya dulu');
+  $('kirim').disabled = true;
+  $('kirim').textContent = 'Menyimpan…';
+  const selesai = () => { $('kirim').disabled = false; $('kirim').textContent = 'Simpan'; };
+  server('simpan', {tanggal: $('tgl').value, jenis, kategori, jumlah, catatan: $('catatan').value.trim()}, () => {
+    selesai();
+    tutupForm();
+    info('Tersimpan');
+    muat();
+  }, selesai);
+}
+
+function hapusData(id) {
+  if (!confirm('Hapus catatan ini?')) return;
+  info('Menghapus…');
+  server('hapus', id, () => { info('Terhapus'); muat(); });
+}
+
+$('tgl').value = hariIni();
+$('tgl').onchange = () => {
+  if (!$('tgl').value) $('tgl').value = hariIni();
+  muat();
+};
+muat();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+</script>
+</body>
+</html>
